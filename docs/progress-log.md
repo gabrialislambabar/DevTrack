@@ -67,6 +67,11 @@
 - Empty `_components/` folders left in place (harmless; convention is to create on first use).
 - Task 1.2 marked COMPLETED. Task 1.3 introduced; approach questions issued.
 
+### Session 11 — Task 1.3 answers evaluated
+- Developer answered Q1–Q6 strongly: unions, id/slug, FK relationships, derived progress, single `lib/types.ts` with `import type`.
+- Feedback: rename LearningPath status type, decide Note `pathId`, drop `Streak` (not roadmap), defer Dashboard DTOs.
+- Implementation issue: `lib/types.ts` contains mock data (Task 1.4) not types; tsc failed (missing types imports, `status: Status` used as value, duplicate id, missing fields). Hints given for correction.
+
 ---
 
 ## Decisions

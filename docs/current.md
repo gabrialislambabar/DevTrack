@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | **Current task** | **1.3 — Domain data models** |
-| **Task status** | `NOT STARTED` — awaiting your proposed approach |
+| **Task status** | `NEEDS REVISION` — answers reviewed; fix `lib/types.ts` + model tweaks |
 | **Prerequisites** | 1.1 ✅ · 1.2 ✅ |
 | **Difficulty** | ●●○ Medium |
 
@@ -172,7 +172,7 @@ Note → Topic or Project (Simple/Flexible Approach): Use optional foreign-key f
 ```
 
 
-- [ ] **Q3 — `id` vs `slug`.** Why have both? Where is each used? Give a DevTrack example.
+- [x] **Q3 — `id` vs `slug`.** Why have both? Where is each used? Give a DevTrack example.
 ```
 Why have both?
 
@@ -201,7 +201,7 @@ If you later rename the title to "Arch Linux Automation" and update the slug to 
 
 ```
 
-- [ ] **Q4 — Progress & status.** How would you type topic completion, project status, task status? (Hint: think beyond a bare string.)
+- [x] **Q4 — Progress & status.** How would you type topic completion, project status, task status? (Hint: think beyond a bare string.)
 ```
 Instead of using a bare string (which allows typos and invalid values), I would define separate string literal union types for each entity so every lifecycle matches its real purpose:
 TypeScript
@@ -221,7 +221,7 @@ export type TaskStatus = "todo" | "in-progress" | "done";
 
 ```
 
-- [ ] **Q5 — File organization.** One types file or several? Which path? How will other files import them (`@/` alias)?
+- [x] **Q5 — File organization.** One types file or several? Which path? How will other files import them (`@/` alias)?
 ```
 One file or several? Start with one single types file (lib/types.ts). Because DevTrack is a small-to-medium project with a focused set of entities (LearningPath, Topic, Lesson, Project, Task, Note, and Dashboard summary types), keeping everything in one place avoids unnecessary file clutter and makes relationships easy to read at a glance. If the types grow significantly later, it can be split into a lib/types/ folder with an index.ts barrel export.
 
@@ -236,29 +236,56 @@ import type { Project, Task, ProgressSummary } from "@/lib/types";
 
 ```
 
-- [ ] **Q6 — Uncertainties.** Anything you're unsure about?
+- [x] **Q6 — Uncertainties.** Anything you're unsure about?
 ```
 Anything that I am unsure about is that, not really, I am not unsure about anything at all right now. But I do want to say that I do not know much about TypeScript types, but I can make them. I have the pseudo code, like I have the thought in my mind what I want my project to be like and what I needed to have. So I will have the types decided and I do understand the basic reasoning of types, how they are made and what purpose are they serving. But I mainly know about making them. I currently don't know much about how to use them, but I will learn it later. Because for now I was learn I had to make the decide the types and I learned how to make the types and specifically for the project I just learned them and I made them. So I can do I can when there is time for me to use them, then I will be easily able to use them.
 ```
 
 ---
 
+## 🧪 Evaluation of Your Answers (Step 3) — ✅ Strong
+
+### What's right
+- Per-entity status unions (`TopicStatus`, `ProjectStatus`, `TaskStatus`) — correct instinct; prevents invalid strings.
+- Relationships via `id` (`pathId`, `projectId`, `topicId`) — correct; survives renames.
+- `id` vs `slug` — correct and well explained (permanent internal key vs URL-friendly; tasks stay linked when title/slug changes).
+- Progress derived, not stored — correct (`ProgressSummary` computed from tasks/topics).
+- One `lib/types.ts` + `import type { … } from "@/lib/types"` — good; uses `@/` alias. ✅
+- Bonus: added `Lesson` — roadmap module is "Topics and Lessons"; good catch.
+
+### Model adjustments
+1. **Naming:** `LearningPath.status` reuse of `TopicStatus` is misleading — define `LearningPathStatus` (or one shared `ProgressStatus`) and `LessonStatus`. Status type names should match the entity.
+2. **Note ownership:** `pathId` on `Note` has no screen now (we removed `/learning/[slug]/notes`). Decide: notes belong to a topic (`topicId`) or project (`projectId`), and `pathId` is only for notes shown in global `/notes` — or drop `pathId`. Optional FKs allow a note with both or none; fine for now, note it for later validation.
+3. **Scope:** `Streak` is **not a roadmap feature** — drop it (or ask to add to roadmap). Dashboard DTO types (`DashboardData`, `DashboardLearningPath`, …) can wait until Task 2.5; keep `ProgressSummary`.
+
+### 🐞 Problems found in `lib/types.ts` (`npx tsc --noEmit` → 14 errors)
+- The file currently contains **mock data** (top comment says `// lib/mock-data.ts`), not the interfaces. That's Task 1.4 content in Task 1.3's file — hence "no exported member named `LearningPath`".
+- `status: Status` — **a type is not a value** (`TS2693`). In a data object write a literal: `status: "todo"` etc.
+- Once the types exist, the data will also fail on:
+  - `Project` missing required `slug`
+  - `Topic` missing required `order`
+  - `Task` missing required `createdAt`
+  - `Note` missing required `createdAt`
+  - `LearningPath` has `progress` field not present in the model (model has `status`)
+  - duplicate `id: "path-linux"` on the Docker path → should be `"path-devops"` (topics reference `path-devops`)
+
+---
+
 ## 📝 Your To-Do Plan
 
-### Phase 1 — Design (now)
-- [ ] Answer Q1–Q6 above (in chat)
-- [ ] Wait for my evaluation & feedback
-- [ ] Revise your model per feedback
+### Step 1 — Fix the types file
+- [ ] Put **only** type definitions (interfaces + unions) in `lib/types.ts`
+- [ ] Apply model tweaks: `LearningPathStatus` wording, decide Note ownership (`pathId`?), drop `Streak`, defer Dashboard DTOs
+- [ ] Move the mock data OUT of `lib/types.ts` (keep for Task 1.4 in `lib/data.ts` or set aside for now)
 
-### Phase 2 — Implement (after feedback)
-- [ ] Create the `types/` file(s)
-- [ ] Define the entity interfaces
-- [ ] Define status/progress union types
-- [ ] Run `npx tsc --noEmit` — must be clean
-- [ ] Report back with your types
+### Step 2 — Fix the data (if you keep it now)
+- [ ] `status: Status` → literal values (`"todo"` / `"in-progress"` / `"done"`)
+- [ ] Fix duplicate id `path-linux` → `path-devops`
+- [ ] Add missing required fields (`slug`, `order`, `createdAt`)
 
-### Phase 3 — Verify
-- [ ] I verify acceptance criteria + ask understanding questions
+### Step 3 — Verify & report
+- [ ] `npx tsc --noEmit` clean
+- [ ] Report back — I verify acceptance criteria + ask understanding questions
 - [ ] Mark 1.3 `COMPLETED` in `docs/roadmap.md`
 
 ---
