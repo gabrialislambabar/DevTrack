@@ -38,6 +38,30 @@
 - Learned: `metadata` is for document head/SEO, not routing; layout owns globals.css import, fonts, metadata and the `{children}` slot.
 - Verified: `npx tsc --noEmit` clean, Tailwind styling visible, dev server running. Task 1.1 marked COMPLETED.
 
+### Session 5 — Task 1.2 approach reviewed
+- Developer wrote proposed structure in `docs/folder-hierarichy.md`.
+- Reviewed: route groups and dynamic routes understood; needs revision on out-of-scope routes (auth/profile/settings/marketing extras), missing nested topic/task/note routes, `[topicId]` → `[slug]`, private `_components` folders, `/` duplicate-page conflict.
+
+### Session 6 — Hierarchy revised (round 2)
+- Removed (auth)/(marketing); added nested topic & project-task routes; added ProgressBar.
+- Still to fix: remove profile/settings; rename dynamic segments to `[slug]`/`[topicSlug]`; add root `app/page.tsx`; add project notes and notes catch-all (planned); add private `_components` folders.
+- Open questions: should `/` be landing or dashboard? Keep `/projects/new` as future route?
+
+### Session 7 — Hierarchy round 3
+- Approved: `app/_components` private folder, root landing page kept, `(app)` group, nested learning routes, notes catch-all, removed profile/settings.
+- Remaining: projects `[id]`→`[slug]`, `[topicslug]`→`[topicSlug]`, add `projects/[slug]/notes`, state route-private `_components` rule; then create folders.
+- Reminded: next is Task 1.3 (still Phase 1), not Phase 2.
+
+### Session 8 — Hierarchy round 4 approved
+- Structure approved; route-private `_components/` pattern applied consistently; project notes route added.
+- Tiny cleanups: stale `[id]`/`[topicslug]` comments, re-add shared `ProgressBar`, remove unplanned `learning/[slug]/notes` (recommended).
+- Next: create directories, report, mark 1.2 COMPLETED.
+
+### Session 9 — Hierarchy finalized
+- Fixed comments/tree formatting; Task 4.1 resolved as option (a): added `/learning/[slug]/topics` page, `TopicList` moved to `topics/_components/`.
+- `ProgressBar` shared in `app/_components/`; `ProgressOverview` dashboard-only.
+- Remaining: create directories in `app/`.
+
 ---
 
 ## Decisions
