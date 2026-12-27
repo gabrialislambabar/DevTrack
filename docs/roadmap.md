@@ -48,7 +48,7 @@ Difficulty legend: `●○○ Easy · ●●○ Medium · ●●● Challenging`
 | ID | Task | What you build | Prereqs | Diff | Status |
 |---|---|---|---|---|---|
 | 1.1 | Initialize the Next.js project | Scaffold with TypeScript + Tailwind, clean default page | — | ●○○ | COMPLETED |
-| 1.2 | Project structure & route groups | Organize folders with private folders, route groups, file colocation | 1.1 | ●○○ | NOT STARTED |
+| 1.2 | Project structure & route groups | Organize folders with private folders, route groups, file colocation | 1.1 | ●○○ | COMPLETED |
 | 1.3 | Domain data models | TypeScript types for LearningPath, Topic, Note, Project, Task, Progress | 1.1 | ●●○ | NOT STARTED |
 | 1.4 | Static mock dataset | One `lib/data.ts` module with realistic DevTrack data | 1.3 | ●●○ | NOT STARTED |
 | 1.5 | UI foundations | Reusable `Button`, `Card`, `Badge`, `PageHeader` primitives | 1.1 | ●●○ | NOT STARTED |

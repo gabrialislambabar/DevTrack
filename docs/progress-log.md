@@ -62,6 +62,11 @@
 - `ProgressBar` shared in `app/_components/`; `ProgressOverview` dashboard-only.
 - Remaining: create directories in `app/`.
 
+### Session 10 — Task 1.2 COMPLETED
+- Directories created; naming fixed (`[learningSlug]`, `[projectSlug]`, `projects/new`); doc name synced.
+- Empty `_components/` folders left in place (harmless; convention is to create on first use).
+- Task 1.2 marked COMPLETED. Task 1.3 introduced; approach questions issued.
+
 ---
 
 ## Decisions

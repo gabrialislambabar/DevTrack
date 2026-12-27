@@ -24,7 +24,7 @@ devtrack/
         │   ├── _components/                # All learning paths components
         │   │   └── LearningPathCard.tsx
         │   ├── page.tsx                    # "/learning"
-        │   └── [slug]/
+        │   └── [learningSlug]/
         │       ├── page.tsx                # "/learning/nextjs" -> Path overview
         │       └── topics/
         │           ├── _components/        # Topic list components
@@ -43,7 +43,7 @@ devtrack/
         │   │   ├── _components/            # New project form components
         │   │   │   └── CreateProjectForm.tsx
         │   │   └── page.tsx                # "/projects/new"
-        │   └── [slug]/
+        │   └── [projectSlug]/
         │       ├── _components/            # Single project detail components
         │       │   └── ProjectHeader.tsx
         │       ├── page.tsx                # "/projects/portfolio-website" -> Project detail, progress & tasks summary
