@@ -25,6 +25,19 @@
 - Evaluation given: approach correct overall; two conceptual corrections (layout scope/children, Tailwind is compiled CSS not inline styles).
 - Implementation steps handed over; status set to IN PROGRESS.
 
+### Session 3 — Scaffold inspected
+- Verified scaffold in place: Next.js 16.5.3, React 19, TS strict, ESLint, Tailwind v4 (turbopack loader).
+- Confirmed: no `src/` (root `app/`), alias `@/* -> ./*` in `tsconfig.json`.
+- `npx tsc --noEmit` and `npm run lint` both pass.
+- Remaining for 1.1: clear boilerplate in `app/page.tsx`, metadata still default, package name still `my-app`.
+
+### Session 4 — Task 1.1 COMPLETED
+- Developer replaced `app/page.tsx` with a DevTrack starter page and updated `metadata` title/description.
+- Chosen scaffold: TypeScript, Tailwind CSS, App Router, ESLint.
+- Added `suppressHydrationWarning` to `<body>` in `app/layout.tsx` to silence a browser-extension-injected hydration warning.
+- Learned: `metadata` is for document head/SEO, not routing; layout owns globals.css import, fonts, metadata and the `{children}` slot.
+- Verified: `npx tsc --noEmit` clean, Tailwind styling visible, dev server running. Task 1.1 marked COMPLETED.
+
 ---
 
 ## Decisions

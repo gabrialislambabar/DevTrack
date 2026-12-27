@@ -8,92 +8,58 @@
 
 | Field | Value |
 |---|---|
-| Current task | **1.1 — Initialize the Next.js project** |
-| Task status | IN PROGRESS — approach reviewed, implementation steps below |
-| Prerequisites | None |
+| Current task | **1.2 — Project structure & route groups** |
+| Task status | NOT STARTED — awaiting your proposed approach |
+| Prerequisites | 1.1 (COMPLETED) |
 | Difficulty | ●○○ Easy |
 
+**Previous task:** 1.1 Initialize the Next.js project — **COMPLETED** (scaffold, Tailwind v4 wiring, clean page, metadata, TS + lint + dev server all verified).
+
 ---
 
-## Task 1.1 — Introduction
+## Task 1.2 — Introduction
 
 ### Objective
-Get a clean, working DevTrack Next.js project running locally with TypeScript and Tailwind CSS configured, ready to build on top of.
+Decide and create DevTrack's folder structure in the `app/` directory using route groups, private folders, and file colocation — a structure that will hold all routes from Phases 2–5.
 
 ### What you need to build
-- A freshly scaffolded Next.js app using the **App Router**.
-- **TypeScript** enabled.
-- **Tailwind CSS** installed and working.
-- The default boilerplate page cleared out so the app starts clean.
-- The dev server starts without errors.
+- A planned structure mapping DevTrack's sections (dashboard, learning, projects, notes, etc.) to URLs.
+- Route groups `(name)` where routes share a layout or organization.
+- Private folders `_name` for non-routable colocated code (components, helpers).
+- The actual folders/files created (folders can be empty for now if you want — we'll fill them in later tasks).
 
 ### Why we need this
-Every later task depends on a working baseline. Getting the tooling and project layout right at the start prevents confusing errors later.
+A structure decided early keeps the codebase understandable as it grows, and it's exactly the App Router organization you studied. It also drives the layout hierarchy we'll build in Phase 2 and the URLs in Phase 3.
 
 ### Concepts involved
-- Next.js App Router project structure (`app/` folder, `layout.tsx`, `page.tsx`).
-- `create-next-app` scaffolding options.
-- TypeScript configuration basics.
-- Tailwind CSS setup and how utility classes reach a component.
-- Running and reading the Next.js dev server.
+- Route groups `(name)` — organize routes without adding a URL segment, optionally attach a layout.
+- Private folders `_name` — excluded from routing; used for colocating components/helpers with a route.
+- File colocation — keeping route-specific code next to the route it serves.
+- Folder-based URL mapping and root layout wrapping.
 
 ### Expected application behaviour
-Running the dev server and opening the app shows a clean starter page (no Next.js marketing boilerplate). A Tailwind class applied to an element visibly styles it.
+The structure matches the planned URL map: every route folder maps to a URL; route groups do not appear in the URL; private folders are never routable.
+
+### Acceptance criteria
+- A documented folder structure is in place (e.g. in `docs/` or `current.md`).
+- Every folder is justified: route group vs route segment vs private folder.
+- Structure matches the URLs DevTrack will use.
 
 ---
 
-## Your approach & evaluation (Steps 2–3)
+## Questions for you — answer these before implementation
 
-### Q1 — Steps to complete Task 1.1
-> "We need to create a nextjs app, i will run the npm command to create-next-app and we will have a working next app."
+This is **Step 2**: I want your proposed approach before any feedback or guidance.
 
-**Correct direction, missing detail:** creating the app is one step. The task also needs: verifying TypeScript + Tailwind are wired, clearing the boilerplate, starting the dev server, and checking the page renders.
-
-### Q2 — Files and responsibilities
-> "My project will contain the app directory ... layout.tsx is the file that ... make some features consistent throughout the project, like the Navbar and footer. And it is also used to introduce some changes that need to be for a specific page like an ad just below the navbar for a specific page ... page.tsx is the file that contains the code for a page."
-
-**Correct on `page.tsx` and shared layout UI.** Sharpen layout scope:
-
-1. **Layouts are scoped to segments.** The root layout wraps ALL routes. A layout in a nested folder wraps only that folder's routes. You don't inject a page-specific element via the root layout — create a nested layout in that route's folder, or put it in the page itself.
-2. **Every layout receives `children`** and must render `{children}` — that's the slot where the wrapped page appears.
-
-### Q3 — Root URL resolution
-Correct: folder-based routing; `page.tsx` renders the route, `layout.tsx` wraps it.
-
-### Q4 — Tailwind's role
-**Correction:** Tailwind is **not** inline styling. It compiles utility classes into a real CSS stylesheet at build time. `className="p-4"` references a generated CSS rule (no `style="..."` attribute). Implication: class names must be complete static strings — no runtime string concatenation like `p-${size}`, because Tailwind scans source for known class names.
-
-### Q5 — Verification
-Better checks: dev server terminal output, browser at `localhost:3000`, the Next.js error overlay, optionally `npm run build`. Playwright is browser automation / E2E testing — not needed here; testing arrives in Phase 12.
-
-### Q6 — Uncertainties noted
-- **Third-party components (shadcn/ui etc.):** valid later. A pasted component is still React code taking props. Don't copy code you can't explain. We'll build simple primitives ourselves in 1.5 before considering libraries.
-- **State between files:** not needed yet — Phase 9, fundamentals first.
-- **"Build everything, optimize later":** good shipping instinct. Phase order handles the mock-data → API migration deliberately (Phases 9–11). Don't optimise prematurely, but don't build on concepts you haven't learned.
-- **Styling:** Tailwind basics + reusable components gives simple + attractive. I'll teach patterns and review; you type it.
+1. **List DevTrack's sections and URLs.** What routes will the app need (dashboard, learning paths, topics, notes, projects, tasks, 404 page)? Write the URL map you expect.
+2. **Which folders would be route groups, which are real URL segments, and which are private (`_`) folders?** Explain the reasoning for each.
+3. **Where will shared vs route-specific components live?** How do you decide whether a component belongs in a private folder inside a route vs a shared location like `components/`?
+4. **What layout hierarchy does your structure imply?** Which folders would get their own `layout.tsx`?
+5. **Any uncertainty** about what should be routable or how groups/private folders affect URLs?
 
 ---
 
-## Implementation Steps (Step 4) — do these yourself
-
-1. **Read the docs:** Next.js official "Installation" page — `create-next-app` options (TypeScript, ESLint, Tailwind, App Router, `src/` directory, import alias).
-2. **Scaffold inside this folder.** `docs/` is safe — `create-next-app` tolerates an existing `docs` directory. Decide on `src/` and import alias and note your choice.
-3. **Inspect the generated project:** list files; read `package.json` scripts, `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, and the Tailwind setup. Confirm how Tailwind is wired.
-4. **Run the dev server** and open the app in the browser. Observe what renders.
-5. **Clear the boilerplate:** replace `app/page.tsx` with a minimal DevTrack starter page — a heading plus one element styled with Tailwind to prove styling works. Keep it tiny.
-6. **Verify:**
-   - Dev server starts with no errors.
-   - Page renders at `/` with your heading.
-   - The Tailwind-styled element visibly shows the styling.
-   - Optionally run `npm run build`.
-7. **Report back** with: your chosen scaffold options, the files you touched, the key code you wrote in `page.tsx`, and the verification results.
-
-### Acceptance criteria (verified together after you report)
-- Project runs without errors.
-- TypeScript and Tailwind are active (a Tailwind class visibly works).
-- You can explain what `app/page.tsx` and `app/layout.tsx` do.
-
----
-
-## After you report
-I'll review your work, verify the acceptance criteria, ask a few understanding questions, and only then mark 1.1 COMPLETED and move to 1.2.
+## After you answer
+1. I'll evaluate your structure and point out issues or gaps (Step 3).
+2. Then you implement the folders and report back.
+3. I'll verify against the acceptance criteria, ask understanding questions, and mark 1.2 COMPLETED.
