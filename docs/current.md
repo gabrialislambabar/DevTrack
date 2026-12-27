@@ -57,7 +57,13 @@ A `types/` module that compiles and accurately models DevTrack's data with relat
 ```
 // lib/types.ts
 
-export type Status = "pending" | "in-progress" | "done";
+// --- Status Unions (tailored per entity lifecycle) ---
+
+export type TopicStatus = "not-started" | "in-progress" | "done";
+export type ProjectStatus = "in-progress" | "deployed" | "dropped";
+export type TaskStatus = "todo" | "in-progress" | "done";
+
+// --- Core Entities ---
 
 // 1. LearningPath (e.g., Linux, AWS, Docker, Distributed Systems)
 export interface LearningPath {
@@ -65,7 +71,7 @@ export interface LearningPath {
   slug: string;          // e.g. "linux", "aws-cloud"
   title: string;
   description: string;
-  status: Status;        // Mark whole path as done when finished
+  status: TopicStatus;   // Mark whole path as done when finished
   createdAt: string;
 }
 
@@ -76,7 +82,7 @@ export interface Topic {
   slug: string;          // e.g. "processes-and-threads"
   title: string;
   order: number;         // 1, 2, 3... so topics display top to bottom
-  status: Status;        // Check off the topic itself
+  status: TopicStatus;   // "not-started" | "in-progress" | "done"
 }
 
 // 3. Lesson (Opens inside a Topic)
@@ -85,17 +91,18 @@ export interface Lesson {
   topicId: string;       // Links to Topic.id
   title: string;
   content?: string;
-  status: Status;        // "pending" | "in-progress" | "done"
+  status: TopicStatus;   // "not-started" | "in-progress" | "done"
 }
 
 // 4. Project (User can create any project)
 export interface Project {
   id: string;
-  slug: string;
+  slug: string;          // e.g. "linux-bash-scripts"
   title: string;
   description: string;
+  status: ProjectStatus; // "in-progress" | "deployed" | "dropped"
   createdAt: string;
-  // Progress (e.g., 4 / 10 tasks done) is calculated dynamically from Task[]
+  // Numerical progress (e.g., 54 / 100 = 54%) is calculated dynamically from Task[]
 }
 
 // 5. Task (Belongs to one Project, with created & due dates)
@@ -103,7 +110,7 @@ export interface Task {
   id: string;
   projectId: string;     // Links to Project.id
   title: string;
-  status: Status;
+  status: TaskStatus;    // "todo" | "in-progress" | "done"
   createdAt: string;
   dueDate?: string;      // Date it needs to be completed (optional)
 }
@@ -146,7 +153,7 @@ export interface DashboardProject extends Project {
 export interface DashboardData {
   learningPaths: DashboardLearningPath[];
   projects: DashboardProject[];
-  upcomingTasks: Task[];      // Filtered "pending" or "in-progress" tasks
+  upcomingTasks: Task[];                // Filtered "todo" or "in-progress" tasks
   learningProgress: ProgressSummary;    // Total across all learning paths
   projectsProgress: ProgressSummary;    // Total across all projects
   collectiveProgress: ProgressSummary;  // Combined learning + project progress
@@ -195,8 +202,44 @@ If you later rename the title to "Arch Linux Automation" and update the slug to 
 ```
 
 - [ ] **Q4 — Progress & status.** How would you type topic completion, project status, task status? (Hint: think beyond a bare string.)
+```
+Instead of using a bare string (which allows typos and invalid values), I would define separate string literal union types for each entity so every lifecycle matches its real purpose:
+TypeScript
+
+// Topic completion (untouched -> actively learning -> completed)
+export type TopicStatus = "not-started" | "in-progress" | "done";
+
+// Project lifecycle (developer-friendly statuses)
+export type ProjectStatus = "in-progress" | "deployed" | "dropped";
+
+// Task status (action states)
+export type TaskStatus = "todo" | "in-progress" | "done";
+
+    Why separate unions: Each entity has different states—a project can be "deployed" or "dropped", whereas a topic is "not-started" until begun, and a task is "todo". TypeScript prevents invalid assignments (like marking a task as "deployed").
+
+    Project progress (numerical & derived): Rather than hardcoding a percentage string inside Project, progress is calculated dynamically from its linked Task records using a ProgressSummary type (completed, total, and percentage). For example, if a project has 100 tasks and 54 have status: "done", the UI displays 54% completed (54 / 100), staying accurate automatically whenever a task changes status.
+
+```
+
 - [ ] **Q5 — File organization.** One types file or several? Which path? How will other files import them (`@/` alias)?
+```
+One file or several? Start with one single types file (lib/types.ts). Because DevTrack is a small-to-medium project with a focused set of entities (LearningPath, Topic, Lesson, Project, Task, Note, and Dashboard summary types), keeping everything in one place avoids unnecessary file clutter and makes relationships easy to read at a glance. If the types grow significantly later, it can be split into a lib/types/ folder with an index.ts barrel export.
+
+    File path: lib/types.ts at the project root (outside app/, so it stays separate from routes and UI components).
+
+    How other files import them (@/ alias): Next.js configures @/* to point to the project root in tsconfig.json, so any page or component—regardless of folder depth—can import only the specific types it needs using import type:
+
+TypeScript
+
+import type { LearningPath, Topic } from "@/lib/types";
+import type { Project, Task, ProgressSummary } from "@/lib/types";
+
+```
+
 - [ ] **Q6 — Uncertainties.** Anything you're unsure about?
+```
+Anything that I am unsure about is that, not really, I am not unsure about anything at all right now. But I do want to say that I do not know much about TypeScript types, but I can make them. I have the pseudo code, like I have the thought in my mind what I want my project to be like and what I needed to have. So I will have the types decided and I do understand the basic reasoning of types, how they are made and what purpose are they serving. But I mainly know about making them. I currently don't know much about how to use them, but I will learn it later. Because for now I was learn I had to make the decide the types and I learned how to make the types and specifically for the project I just learned them and I made them. So I can do I can when there is time for me to use them, then I will be easily able to use them.
+```
 
 ---
 
