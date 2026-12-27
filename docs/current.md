@@ -4,67 +4,230 @@
 
 ---
 
-## Status
+## 📌 Status
 
 | Field | Value |
 |---|---|
 | **Current task** | **1.3 — Domain data models** |
-| **Task status** | NOT STARTED — awaiting your proposed approach |
-| **Prerequisites** | 1.1 ✅, 1.2 ✅ |
+| **Task status** | `NOT STARTED` — awaiting your proposed approach |
+| **Prerequisites** | 1.1 ✅ · 1.2 ✅ |
 | **Difficulty** | ●●○ Medium |
 
-**Completed:** 1.1 (Initialize project) ✅ · 1.2 (Folder structure & route groups) ✅
+**Progress:** 1.1 ✅ · 1.2 ✅ · **1.3 👈 you are here** · 1.4 · 1.5
 
 ---
 
-## Task 1.3 — Introduction
+## 🎯 Task 1.3 — Domain data models
 
 ### Objective
-Define the TypeScript types that describe DevTrack's core entities — the data contract for the whole app and (later) the API.
+Define the TypeScript types describing DevTrack's core entities — the data contract for the whole app (and later the API).
 
-### What you need to build
-- A `types/` module with TypeScript interfaces for:
-  - `LearningPath` — a learning track (e.g. Next.js, Linux)
-  - `Topic` — a topic inside a path (e.g. Routing)
-  - `Note` — a learning or project note
-  - `Project` — a personal project (e.g. Portfolio Website)
-  - `Task` — a task inside a project
-  - Progress representation (completion/status)
-- Each entity: an identifier (`id`, `slug` where URL-facing), relationship fields, and meaningful fields (`title`, `description`, `status`, dates, etc.)
+### What you will build
+A `types/` module with interfaces for:
 
-### Why we need this
-Types are the contract every later task shares: mock data (1.4), components (1.5), pages (Phase 2–5), and eventually the API/database models. Getting the entity shapes right now prevents rework.
+- `LearningPath` — a learning track (e.g. Next.js, Linux)
+- `Topic` — a topic inside a path (e.g. Routing)
+- `Note` — a learning or project note
+- `Project` — a personal project (e.g. Portfolio Website)
+- `Task` — a task inside a project
+- Progress / status types (completion, task status, etc.)
+
+Each entity needs: identifier(s), relationship fields, and meaningful fields (`title`, `description`, `status`, dates…).
+
+### Why we need it
+Types are the contract every later task shares: mock data (1.4), components (1.5), pages (Phases 2–5), and eventually the API/DB models. Getting the shapes right now avoids rework.
 
 ### Concepts involved
-- TypeScript interfaces / type aliases.
-- String literal union types (e.g. `"not-started" | "in-progress" | "completed"`).
-- `id` vs `slug` — identity vs URL-friendly identifier.
-- Relationships between entities (which entity references which, and by what key).
-- Optional fields (`?`) and readability.
+- TypeScript interfaces / type aliases
+- String-literal union types (e.g. `"not-started" | "in-progress" | "completed"`)
+- `id` vs `slug` — identity vs URL-friendly identifier
+- Entity relationships (which entity references which, by what key)
+- Optional fields (`?`)
 
 ### Expected result
 A `types/` module that compiles and accurately models DevTrack's data with relationships and progress states.
 
-### Acceptance criteria
-- Types compile (`npx tsc --noEmit` clean).
-- Each entity has a clear identifier and relationship field(s).
-- You can explain why `slug` is separate from `id`.
-- Progress/status is typed (not a bare untyped string).
+---
+
+## ❓ Answer These Questions First (Step 2)
+
+> Answer in your own words — this is how I see what you understand before giving guidance.
+
+- [x] **Q1 — Entity fields.** Sketch the fields for each entity: `LearningPath`, `Topic`, `Note`, `Project`, `Task`. Think about what our roadmap features need (progress, notes, tasks, dashboard).
+```
+// lib/types.ts
+
+export type Status = "pending" | "in-progress" | "done";
+
+// 1. LearningPath (e.g., Linux, AWS, Docker, Distributed Systems)
+export interface LearningPath {
+  id: string;
+  slug: string;          // e.g. "linux", "aws-cloud"
+  title: string;
+  description: string;
+  status: Status;        // Mark whole path as done when finished
+  createdAt: string;
+}
+
+// 2. Topic (Ordered list belonging to one LearningPath)
+export interface Topic {
+  id: string;
+  pathId: string;        // Links to LearningPath.id
+  slug: string;          // e.g. "processes-and-threads"
+  title: string;
+  order: number;         // 1, 2, 3... so topics display top to bottom
+  status: Status;        // Check off the topic itself
+}
+
+// 3. Lesson (Opens inside a Topic)
+export interface Lesson {
+  id: string;
+  topicId: string;       // Links to Topic.id
+  title: string;
+  content?: string;
+  status: Status;        // "pending" | "in-progress" | "done"
+}
+
+// 4. Project (User can create any project)
+export interface Project {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  // Progress (e.g., 4 / 10 tasks done) is calculated dynamically from Task[]
+}
+
+// 5. Task (Belongs to one Project, with created & due dates)
+export interface Task {
+  id: string;
+  projectId: string;     // Links to Project.id
+  title: string;
+  status: Status;
+  createdAt: string;
+  dueDate?: string;      // Date it needs to be completed (optional)
+}
+
+// 6. Note (Can belong to a LearningPath, a specific Topic, or a Project)
+export interface Note {
+  id: string;
+  title: string;
+  content: string;
+  pathId?: string;       // Optional: belongs to a learning path
+  topicId?: string;      // Optional: belongs to a specific topic
+  projectId?: string;    // Optional: belongs to a project
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Dashboard Types ---
+
+export interface Streak {
+  currentDays: number;        // Current consecutive days active
+  longestDays: number;        // Best streak so far
+  lastActiveDate: string;     // ISO date of the most recent active day
+  activeDates: string[];      // List of dates the user was present (for calendar/heatmap)
+}
+
+export interface ProgressSummary {
+  completed: number;
+  total: number;
+  percentage: number;         // 0–100 (e.g., Math.round((completed / total) * 100))
+}
+
+export interface DashboardLearningPath extends LearningPath {
+  progress: ProgressSummary;  // Completed topics/lessons out of total
+}
+
+export interface DashboardProject extends Project {
+  progress: ProgressSummary;  // Completed tasks out of total
+}
+
+export interface DashboardData {
+  learningPaths: DashboardLearningPath[];
+  projects: DashboardProject[];
+  upcomingTasks: Task[];      // Filtered "pending" or "in-progress" tasks
+  learningProgress: ProgressSummary;    // Total across all learning paths
+  projectsProgress: ProgressSummary;    // Total across all projects
+  collectiveProgress: ProgressSummary;  // Combined learning + project progress
+  streak: Streak;
+}
+```
+
+- [x] **Q2 — Relationships.** How does a `Topic` know which `LearningPath` it belongs to? How does a `Task` know its `Project`? Can a `Note` belong to a topic *or* a project — how would you type that?
+```
+Topic → LearningPath: Each Topic stores a pathId: string pointing to its parent LearningPath.id (e.g., "path-linux"). Using the unique id instead of the title ensures the relationship never breaks if a path is renamed.
+
+Task → Project: Each Task stores a projectId: string pointing to its parent Project.id. On a project's page or tasks route, tasks are loaded by filtering where task.projectId === project.id.
+
+Note → Topic or Project (Simple/Flexible Approach): Use optional foreign-key fields (?) on the Note interface so a note can link to a learning path, a topic, a project, or stand alone:
+
+```
+
+
+- [ ] **Q3 — `id` vs `slug`.** Why have both? Where is each used? Give a DevTrack example.
+```
+Why have both?
+
+    id is a permanent, internal identifier used by the app and database to uniquely identify records and connect relationships (pathId, projectId, topicId). Because it never changes, renaming a title will never break linked topics, tasks, or notes.
+
+    slug is a human-readable, URL-safe version of a title (lowercase with hyphens, no spaces) used in the browser address bar for clean, shareable URLs.
+
+Where is each used?
+
+    id: Foreign keys (pathId, projectId), database lookups, React list keys (key={item.id}), and entities where readable URLs don't matter (like individual internal tasks or notes).
+
+    slug: Dynamic route URLs (/learning/[slug], /learning/[slug]/topics/[topicSlug], /projects/[slug]).
+
+DevTrack Example:
+TypeScript
+
+{
+  id: "proj-02",                      // Permanent internal ID (used by tasks: projectId: "proj-02")
+  slug: "linux-bash-scripts",         // Readable URL: /projects/linux-bash-scripts
+  title: "Linux Bash Scripts",
+  description: "Automation scripts for daily Linux workflows.",
+  createdAt: "2026-12-28",
+}
+
+If you later rename the title to "Arch Linux Automation" and update the slug to "arch-linux-automation", the URL becomes /projects/arch-linux-automation, while every Task and Note referencing projectId: "proj-02" stays safely connected.
+
+```
+
+- [ ] **Q4 — Progress & status.** How would you type topic completion, project status, task status? (Hint: think beyond a bare string.)
+- [ ] **Q5 — File organization.** One types file or several? Which path? How will other files import them (`@/` alias)?
+- [ ] **Q6 — Uncertainties.** Anything you're unsure about?
 
 ---
 
-## Questions for you — answer before implementation (Step 2)
+## 📝 Your To-Do Plan
 
-Answer in your own words so I can see what you understand:
+### Phase 1 — Design (now)
+- [ ] Answer Q1–Q6 above (in chat)
+- [ ] Wait for my evaluation & feedback
+- [ ] Revise your model per feedback
 
-1. **Which fields does each entity need?** Sketch `LearningPath`, `Topic`, `Note`, `Project`, `Task` — the fields you think each needs for the roadmap features (progress, notes, tasks, dashboard).
-2. **How do you model relationships?** How does a `Topic` know which `LearningPath` it belongs to? How does a `Task` know its `Project`? A note — can it belong to a topic *or* a project? How would you type that?
-3. **`id` vs `slug`:** why have both? Where is each used? Give a DevTrack example.
-4. **How would you represent progress and status** (topic completed? project status? task status?) — what TypeScript type would you give them?
-5. **Where will the types live** — one file or several? How will other files import them (use the `@/` alias)?
-6. **Anything you're unsure about?**
+### Phase 2 — Implement (after feedback)
+- [ ] Create the `types/` file(s)
+- [ ] Define the entity interfaces
+- [ ] Define status/progress union types
+- [ ] Run `npx tsc --noEmit` — must be clean
+- [ ] Report back with your types
+
+### Phase 3 — Verify
+- [ ] I verify acceptance criteria + ask understanding questions
+- [ ] Mark 1.3 `COMPLETED` in `docs/roadmap.md`
 
 ---
 
-## After you answer
-I'll evaluate your model, suggest corrections, then you implement and I'll verify.
+## ✅ Acceptance Criteria (Task 1.3)
+
+- [ ] Types compile — `npx tsc --noEmit` clean
+- [ ] Each entity has a clear identifier and relationship field(s)
+- [ ] You can explain why `slug` is separate from `id`
+- [ ] Progress/status is typed (not a bare untyped string)
+
+---
+
+## ➡️ Next After 1.3
+**Task 1.4 — Static mock dataset** (`lib/data.ts`). Still Phase 1 — Phase 2 begins after 1.5.
